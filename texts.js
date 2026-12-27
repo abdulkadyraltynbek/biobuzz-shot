@@ -26,6 +26,7 @@ const texts = {
   "Up to 15 people in a team: some build, some code, some design and tell the story.": ["Командада 15 адамға дейін: бірі құрастырады, бірі код жазады, бірі дизайн жасап, команданы таныстырады.", "В команде до 15 человек: кто-то собирает, кто-то пишет код, кто-то делает дизайн и рассказывает о команде."],
   "No experience needed. You learn everything in the team.": ["Тәжірибе керек емес, бәрін командада үйренесің.", "Опыт не нужен, всему научишься в команде."],
   "Teams from Kazakhstan go to the world championship in the USA.": ["Қазақстан командалары АҚШ-тағы әлем чемпионатына барады.", "Команды из Казахстана ездят на чемпионат мира в США."],
+  "Ask our team on Instagram": ["Instagram-да бізге жаз", "Напиши нам в Instagram"],
   "How to join in Kazakhstan": ["Қазақстанда қатысу", "Участвовать в Казахстане"],
   "Official FTC site": ["FTC ресми сайты", "Официальный сайт FTC"],
   "Back to the game": ["Ойынға оралу", "Вернуться в игру"],

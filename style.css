@@ -409,7 +409,7 @@ dd {
 }
 
 .about ul {
-  margin: 14px 0 20px;
+  margin: 12px 0 14px;
   padding-left: 20px;
 }
 
@@ -425,6 +425,7 @@ dd {
   display: grid;
   place-items: center;
   width: 100%;
+  min-height: 44px;
   margin-top: 8px;
   border-radius: 10px;
   text-align: center;
