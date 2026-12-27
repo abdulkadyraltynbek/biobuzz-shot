@@ -191,17 +191,6 @@ dd {
   color: var(--honey);
 }
 
-.choices {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-}
-
-.choices .switch button {
-  padding: 0 10px;
-}
-
 .start {
   position: absolute;
   inset: auto 0 0;
@@ -235,16 +224,6 @@ dd {
 .switch [aria-pressed="true"] {
   background: var(--text);
   color: var(--field);
-}
-
-.switch [data-alliance="red"][aria-pressed="true"] {
-  background: #d32824;
-  color: var(--text);
-}
-
-.switch [data-alliance="blue"][aria-pressed="true"] {
-  background: #2459dc;
-  color: var(--text);
 }
 
 .over {
@@ -348,22 +327,11 @@ dd {
   margin: 12px 0 0;
 }
 
-/* A phone: keep the choices in one row, below the ball. */
+/* A phone: keep the text and the choice below the ball. */
 @container (max-width: 380px) {
   .start {
     gap: 6px;
     padding: 8px;
-    font-size: 13px;
-  }
-
-  .choices {
-    flex-wrap: nowrap;
-    gap: 6px;
-  }
-
-  .choices .switch button {
-    min-height: 38px;
-    padding: 0 8px;
     font-size: 13px;
   }
 }
@@ -411,21 +379,10 @@ dd {
     font-size: 12px;
   }
 
-  .choices {
-    flex-wrap: nowrap;
-    gap: 3px;
-  }
-
-  .choices .switch {
-    gap: 0;
-    padding: 2px;
-    border-radius: 10px;
-  }
-
-  .choices .switch button {
-    min-height: 32px;
-    padding: 0 5px;
-    font-size: 11px;
+  .start .switch button {
+    min-height: 28px;
+    padding: 0 12px;
+    font-size: 12px;
   }
 
   .over {

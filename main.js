@@ -95,9 +95,6 @@ function render() {
   for (const button of document.querySelectorAll("[data-mode]")) {
     button.setAttribute("aria-pressed", String(button.dataset.mode === game.mode));
   }
-  for (const button of document.querySelectorAll("[data-alliance]")) {
-    button.setAttribute("aria-pressed", String(button.dataset.alliance === settings.alliance));
-  }
   for (const button of document.querySelectorAll("[data-language]")) {
     button.setAttribute("aria-pressed", String(button.dataset.language === settings.language));
   }
@@ -337,13 +334,14 @@ canvas.addEventListener("keydown", (event) => {
 });
 
 byId("sound").addEventListener("click", () => save({ sound: !settings.sound }));
-for (const button of document.querySelectorAll("[data-alliance]")) {
-  button.addEventListener("click", () => save({ alliance: button.dataset.alliance }));
-}
 for (const button of document.querySelectorAll("[data-language]")) {
   button.addEventListener("click", () => save({ language: button.dataset.language }));
 }
 function restart() {
+  // The red and the blue HIVE take turns, one finished game each.
+  if (game.state === "over") {
+    save({ alliance: settings.alliance === "red" ? "blue" : "red" });
+  }
   game = createGame(settings.mode);
   scene = newScene();
   started = false;
