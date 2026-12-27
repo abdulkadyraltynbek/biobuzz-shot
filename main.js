@@ -8,6 +8,8 @@ const byId = (id) => document.getElementById(id);
 const canvas = byId("field");
 const ctx = canvas.getContext("2d");
 
+const languages = { kk: "ҚАЗ", ru: "РУС", en: "ENG" };
+
 const settings = {
   best: 0,
   matchBest: 0,
@@ -57,22 +59,6 @@ function text(source) {
   return { kk, ru, en }[settings.language];
 }
 
-const scoring = [
-  ["Ball in a CELL", `+${POINTS.cell}`],
-  ["HIVE TIP: every 4th ball in a CELL", `+${POINTS.tip}`],
-  ["NECTAR in a FLOWER", `+${POINTS.flower}`],
-  ["Clean throw, more for each in a row", "+1…5"],
-  ["Bounce off the field wall", "+1"],
-];
-for (const [label, points] of scoring) {
-  const row = document.createElement("div");
-  const term = document.createElement("dt");
-  const value = document.createElement("dd");
-  term.dataset.text = label;
-  value.textContent = points;
-  row.append(term, value);
-  byId("scoring").append(row);
-}
 for (let i = 0; i < TIPS_AFTER; i++) {
   byId("fill").append(document.createElement("span"));
 }
@@ -97,9 +83,7 @@ function render() {
   for (const button of document.querySelectorAll("[data-mode]")) {
     button.setAttribute("aria-pressed", String(button.dataset.mode === game.mode));
   }
-  for (const button of document.querySelectorAll("[data-language]")) {
-    button.setAttribute("aria-pressed", String(button.dataset.language === settings.language));
-  }
+  byId("language").textContent = languages[settings.language];
   canvas.setAttribute("aria-label", text("Game field"));
 
   const sound = byId("sound");
@@ -121,6 +105,9 @@ function render() {
   const over = game.state === "over";
   const match = game.mode === "match";
   byId("start").hidden = started;
+  byId("language").hidden = started;
+  byId("team-name").hidden = started;
+  byId("field-number").hidden = !started;
   byId("restart").hidden = !started || over;
   byId("clock").hidden = !match || over;
   byId("over").hidden = !over;
@@ -338,9 +325,11 @@ canvas.addEventListener("keydown", (event) => {
 });
 
 byId("sound").addEventListener("click", () => save({ sound: !settings.sound }));
-for (const button of document.querySelectorAll("[data-language]")) {
-  button.addEventListener("click", () => save({ language: button.dataset.language }));
-}
+byId("language").addEventListener("click", () => {
+  const codes = Object.keys(languages);
+  const next = (codes.indexOf(settings.language) + 1) % codes.length;
+  save({ language: codes[next] });
+});
 function restart() {
   // The red and the blue HIVE take turns, one finished game each.
   if (game.state === "over") {

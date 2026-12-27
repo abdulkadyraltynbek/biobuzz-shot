@@ -47,8 +47,6 @@ body {
     sans-serif;
 }
 
-h1,
-h2,
 button,
 dd,
 .score,
@@ -61,7 +59,6 @@ dd,
 
 p,
 h1,
-h2,
 dl,
 dd {
   margin: 0;
@@ -85,10 +82,9 @@ button {
 
 main {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 32px;
-  max-width: 1160px;
-  margin: 0 auto;
+  /* The field stands in the middle of the screen. */
+  min-height: 100vh;
+  align-content: center;
   /* Phones with a notch or a home bar need more room at the edges. */
   padding: max(var(--edge), env(safe-area-inset-top))
     max(var(--edge), env(safe-area-inset-right))
@@ -132,6 +128,24 @@ main {
   right: 0;
   bottom: 0;
   width: 80%;
+}
+
+/* The team lettering, until the first throw. */
+.team-name {
+  position: absolute;
+  top: 30%;
+  left: 5%;
+  width: 72%;
+  height: auto;
+  pointer-events: none;
+}
+
+.hidden-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 /* The outlined number of the team jacket, faint enough to play over. */
@@ -213,12 +227,23 @@ dd {
   background: var(--pink);
 }
 
+.buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .icon-button {
   width: 40px;
   height: 40px;
   padding: 10px;
   background: var(--panel);
   pointer-events: auto;
+}
+
+#language {
+  padding: 0;
+  font-size: 13px;
 }
 
 .icon-button svg {
@@ -343,55 +368,6 @@ dd {
   background: var(--blush);
 }
 
-/* The team flag: the lettering, the number under it and the cat behind. */
-.team {
-  position: relative;
-  overflow: hidden;
-  aspect-ratio: 2.5;
-  border-radius: 18px;
-  background: var(--field);
-}
-
-.team .lines-top {
-  width: 29%;
-}
-
-.team .lines-bottom {
-  width: 34%;
-}
-
-.team-cat,
-.team-name {
-  position: absolute;
-  height: auto;
-}
-
-.team-cat {
-  top: 5%;
-  right: 3%;
-  width: 24%;
-  rotate: -8.7deg;
-}
-
-.team-name {
-  top: 42%;
-  left: 4%;
-  width: 92%;
-}
-
-.info > * + * {
-  margin-top: 16px;
-}
-
-h1 {
-  font-size: 34px;
-  line-height: 1.15;
-}
-
-h2 {
-  font-size: 18px;
-}
-
 dl {
   border-top: 1px solid var(--line);
 }
@@ -409,28 +385,17 @@ dd {
   color: var(--pink);
 }
 
-.note {
-  color: var(--muted);
-  font-size: 14px;
-}
-
 @supports (height: 100dvh) {
+  main {
+    min-height: 100dvh;
+  }
+
   .game {
     --free-height: calc(
       100dvh - 2 * var(--edge) - env(safe-area-inset-top) -
         env(safe-area-inset-bottom)
     );
   }
-}
-
-.install {
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-}
-
-.install .again {
-  margin: 12px 0 0;
 }
 
 /* A phone: keep the text and the choice below the ball. */
@@ -463,6 +428,15 @@ dd {
   .fill span {
     width: 12px;
     height: 14px;
+  }
+
+  .buttons {
+    gap: 6px;
+  }
+
+  #language {
+    padding: 0;
+    font-size: 11px;
   }
 
   .icon-button {
@@ -522,34 +496,9 @@ dd {
   }
 }
 
-/* A phone on its side: the field and the rules stand next to each other. */
+/* A phone on its side. */
 @media (orientation: landscape) and (max-height: 500px) {
   :root {
     --edge: 8px;
-  }
-
-  main {
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: start;
-    gap: 20px;
-  }
-
-  .game {
-    position: sticky;
-    top: var(--edge);
-    width: calc(var(--free-height) * 0.625);
-  }
-}
-
-@media (min-width: 860px) and (min-height: 501px) {
-  main {
-    grid-template-columns: minmax(0, 640px) minmax(0, 1fr);
-    align-items: start;
-  }
-
-  /* The field stays in view while the rules scroll. */
-  .game {
-    position: sticky;
-    top: 16px;
   }
 }

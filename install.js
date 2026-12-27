@@ -2,22 +2,9 @@
 
 let installPrompt = null;
 
-const isInstalled =
-  matchMedia("(display-mode: standalone)").matches || navigator.standalone;
-// An iPad calls itself a Mac, but only the iPad has a touch screen.
-const isApple =
-  /iPhone|iPad|iPod/.test(navigator.userAgent) ||
-  (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-
+// The button shows only before a game, and only where the browser can install.
 function renderInstall() {
-  byId("install").hidden = isInstalled || !location.protocol.startsWith("http");
-  byId("install-button").hidden = !installPrompt;
-  const steps = isApple
-    ? "In Safari press Share, then Add to Home Screen."
-    : "In the browser menu ⋮ choose Install app or Add to Home screen.";
-  byId("install-steps").textContent =
-    text("It opens like an app and works without the internet.") +
-    (installPrompt ? "" : ` ${text(steps)}`);
+  byId("install").hidden = !installPrompt || started;
 }
 
 window.addEventListener("beforeinstallprompt", (event) => {
@@ -28,10 +15,10 @@ window.addEventListener("beforeinstallprompt", (event) => {
 
 window.addEventListener("appinstalled", () => {
   installPrompt = null;
-  byId("install").hidden = true;
+  renderInstall();
 });
 
-byId("install-button").addEventListener("click", async () => {
+byId("install").addEventListener("click", async () => {
   const prompt = installPrompt;
   installPrompt = null;
   await prompt?.prompt();
