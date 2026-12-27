@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="kk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#101935" />
+    <title>BIOBUZZ Shot</title>
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="icons/apple-180.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="description" content="FTC BIOBUZZ маусымының элементтерімен жасалған лақтыру ойыны" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="BIOBUZZ Shot" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <div class="game">
+        <canvas id="field" tabindex="0" role="application"></canvas>
+
+        <div class="hud">
+          <div>
+            <p class="score" id="score">0</p>
+            <p class="small"><span data-text="Best"></span>: <span class="best">0</span></p>
+          </div>
+          <div class="hud-right">
+            <div>
+              <p class="small" data-text="Until HIVE TIP"></p>
+              <div class="fill" id="fill" role="img"></div>
+            </div>
+            <button type="button" class="icon-button" id="restart" data-label="Start over" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5" />
+              </svg>
+            </button>
+            <button type="button" class="icon-button" id="sound">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M11 5 6 9H3v6h3l5 4z" />
+                <path class="sound-on" d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12" />
+                <path class="sound-off" d="m16 9 6 6m0-6-6 6" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="clock" id="clock" role="timer" hidden>
+          <p class="clock-time" id="clock-time"></p>
+          <p class="small" id="clock-label"></p>
+        </div>
+
+        <div class="start" id="start">
+          <p data-text="Pull back, aim and let go"></p>
+          <div class="choices">
+            <div class="switch" role="group" data-label="Mode">
+              <button type="button" data-mode="endless" data-text="Endless"></button>
+              <button type="button" data-mode="match" data-text="Match"></button>
+            </div>
+            <div class="switch" role="group" data-label="Your alliance">
+              <button type="button" data-alliance="red" data-text="Red"></button>
+              <button type="button" data-alliance="blue" data-text="Blue"></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="over" id="over" role="status" hidden>
+          <p id="over-title"></p>
+          <p class="over-score" id="over-score"></p>
+          <p class="small">
+            <span data-text="Tips"></span>: <span id="tips"></span> ·
+            <span data-text="Best"></span>: <span class="best"></span>
+          </p>
+          <dl class="result" id="result" hidden></dl>
+          <button type="button" class="again" id="again" data-text="Play again"></button>
+        </div>
+      </div>
+
+      <section class="info">
+        <div class="switch languages" role="group" aria-label="Тіл / Язык / Language">
+          <button type="button" data-language="kk">ҚАЗ</button>
+          <button type="button" data-language="ru">РУС</button>
+          <button type="button" data-language="en">ENG</button>
+        </div>
+        <h1>BIOBUZZ Shot</h1>
+        <p data-text="Throw POLLEN from CELL to CELL and tip the HIVE."></p>
+        <div class="install" id="install">
+          <h2 data-text="Put the game on your phone"></h2>
+          <p id="install-steps"></p>
+          <button type="button" class="again" id="install-button" data-text="Install" hidden></button>
+        </div>
+        <h2 data-text="How points are counted"></h2>
+        <dl id="scoring"></dl>
+        <p data-text="In the endless mode a HIVE TIP unlocks one NECTAR. Throw it into the FLOWER at the wall."></p>
+        <h2 data-text="In a match"></h2>
+        <p data-text="The clock starts with your first throw: 0:30 of AUTO, an 8-second pause, then 2:00 of TELEOP. A miss does not end the match, it only costs time."></p>
+        <p data-text="FLOWERS open in the final minute. You have 5 NECTAR for them."></p>
+        <p data-text="4 HIVE TIPs earn POLLINATOR 1 RP, 7 earn POLLINATOR 2 RP."></p>
+        <p data-text="Keyboard: arrows to aim, Space to throw."></p>
+        <p class="note" data-text="Points for a CELL, a TIP and a FLOWER follow the season manual. Clean throws, bounces and 4 balls per TIP are rules of this game only."></p>
+      </section>
+    </main>
+
+    <script src="texts.js"></script>
+    <script src="game.js"></script>
+    <script src="art.js"></script>
+    <script src="main.js"></script>
+    <script src="install.js"></script>
+  </body>
+</html>

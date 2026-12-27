@@ -1,0 +1,484 @@
+:root {
+  color-scheme: dark;
+  --ground: #0a1024;
+  --field: #101935;
+  --honey: #ffc93c;
+  --text: #ffffff;
+  --muted: #c3cbdd;
+  --line: rgb(255 255 255 / 0.14);
+  --panel: rgb(255 255 255 / 0.1);
+  --edge: 16px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  background: var(--ground);
+  color: var(--text);
+  font: 16px/1.6 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+}
+
+p,
+h1,
+h2,
+dl,
+dd {
+  margin: 0;
+}
+
+button {
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--honey);
+  outline-offset: 2px;
+}
+
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+  max-width: 1160px;
+  margin: 0 auto;
+  /* Phones with a notch or a home bar need more room at the edges. */
+  padding: max(var(--edge), env(safe-area-inset-top))
+    max(var(--edge), env(safe-area-inset-right))
+    max(var(--edge), env(safe-area-inset-bottom))
+    max(var(--edge), env(safe-area-inset-left));
+}
+
+.game {
+  position: relative;
+  /* The whole field is always visible: 5 wide, 8 high. */
+  --free-height: calc(
+    100vh - 2 * var(--edge) - env(safe-area-inset-top) -
+      env(safe-area-inset-bottom)
+  );
+  width: min(100%, var(--free-height) * 0.625, 640px);
+  container-type: inline-size;
+  aspect-ratio: 5 / 8;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--field);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 18px;
+  cursor: grab;
+  touch-action: none;
+}
+
+canvas:active {
+  cursor: grabbing;
+}
+
+canvas:focus-visible {
+  outline-offset: -4px;
+}
+
+.small {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.hud {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  justify-content: space-between;
+  padding: 16px;
+  pointer-events: none;
+}
+
+.hud-right {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  text-align: right;
+}
+
+.score {
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.score,
+.over-score,
+dd {
+  font-variant-numeric: tabular-nums;
+}
+
+.fill {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.fill span {
+  width: 18px;
+  height: 20px;
+  background: rgb(255 255 255 / 0.2);
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+
+.fill .full {
+  background: var(--honey);
+}
+
+.icon-button {
+  width: 40px;
+  height: 40px;
+  padding: 10px;
+  background: var(--panel);
+  pointer-events: auto;
+}
+
+.icon-button svg {
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon-button:not(.muted) .sound-off,
+.icon-button.muted .sound-on {
+  display: none;
+}
+
+.clock {
+  position: absolute;
+  inset: 78px 0 auto;
+  text-align: center;
+  pointer-events: none;
+}
+
+.clock-time {
+  font-size: 30px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.clock.urgent .clock-time {
+  color: var(--honey);
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.choices .switch button {
+  padding: 0 10px;
+}
+
+.start {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 16px;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  pointer-events: none;
+}
+
+.switch {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--panel);
+  pointer-events: auto;
+}
+
+.switch button {
+  min-height: 40px;
+  padding: 0 16px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.switch [aria-pressed="true"] {
+  background: var(--text);
+  color: var(--field);
+}
+
+.switch [data-alliance="red"][aria-pressed="true"] {
+  background: #d32824;
+  color: var(--text);
+}
+
+.switch [data-alliance="blue"][aria-pressed="true"] {
+  background: #2459dc;
+  color: var(--text);
+}
+
+.over {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgb(16 25 53 / 0.88);
+  font-weight: 600;
+  text-align: center;
+}
+
+.over-score {
+  font-size: 80px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.record .over-score {
+  color: var(--honey);
+}
+
+.result {
+  width: min(100%, 260px);
+  margin-top: 18px;
+  font-size: 14px;
+}
+
+.result div {
+  padding: 6px 0;
+}
+
+.result .missed dd {
+  color: var(--muted);
+}
+
+.again {
+  min-height: 48px;
+  margin-top: 28px;
+  padding: 0 26px;
+  background: var(--honey);
+  color: var(--field);
+  font-weight: 700;
+}
+
+.info > * + * {
+  margin-top: 16px;
+}
+
+h1 {
+  font-size: 34px;
+  line-height: 1.15;
+}
+
+h2 {
+  font-size: 18px;
+}
+
+dl {
+  border-top: 1px solid var(--line);
+}
+
+dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+dd {
+  flex-shrink: 0;
+  color: var(--honey);
+  font-weight: 700;
+}
+
+.note {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+@supports (height: 100dvh) {
+  .game {
+    --free-height: calc(
+      100dvh - 2 * var(--edge) - env(safe-area-inset-top) -
+        env(safe-area-inset-bottom)
+    );
+  }
+}
+
+.install {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.install .again {
+  margin: 12px 0 0;
+}
+
+/* A phone: keep the choices in one row, below the ball. */
+@container (max-width: 380px) {
+  .start {
+    gap: 6px;
+    padding: 8px;
+    font-size: 13px;
+  }
+
+  .choices {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  .choices .switch button {
+    min-height: 38px;
+    padding: 0 8px;
+    font-size: 13px;
+  }
+}
+
+/* A small field: a phone on its side, or a very narrow one. */
+@container (max-width: 300px) {
+  .hud {
+    padding: 8px;
+  }
+
+  .hud-right {
+    gap: 6px;
+  }
+
+  .score {
+    font-size: 26px;
+  }
+
+  .small {
+    font-size: 11px;
+  }
+
+  .fill span {
+    width: 12px;
+    height: 14px;
+  }
+
+  .icon-button {
+    width: 34px;
+    height: 34px;
+    padding: 8px;
+  }
+
+  .clock {
+    inset: 52px 0 auto;
+  }
+
+  .clock-time {
+    font-size: 22px;
+  }
+
+  .start {
+    gap: 4px;
+    padding: 6px;
+    font-size: 12px;
+  }
+
+  .choices {
+    flex-wrap: nowrap;
+    gap: 3px;
+  }
+
+  .choices .switch {
+    gap: 0;
+    padding: 2px;
+    border-radius: 10px;
+  }
+
+  .choices .switch button {
+    min-height: 32px;
+    padding: 0 5px;
+    font-size: 11px;
+  }
+
+  .over {
+    padding: 8px;
+  }
+
+  .over-score {
+    font-size: 44px;
+  }
+
+  .result {
+    margin-top: 6px;
+    font-size: 12px;
+  }
+
+  .result div {
+    padding: 2px 0;
+  }
+
+  .again {
+    min-height: 40px;
+    margin-top: 10px;
+  }
+}
+
+/* A phone on its side: the field and the rules stand next to each other. */
+@media (orientation: landscape) and (max-height: 500px) {
+  :root {
+    --edge: 8px;
+  }
+
+  main {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    gap: 20px;
+  }
+
+  .game {
+    position: sticky;
+    top: var(--edge);
+    width: calc(var(--free-height) * 0.625);
+  }
+}
+
+@media (min-width: 860px) and (min-height: 501px) {
+  main {
+    grid-template-columns: minmax(0, 640px) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  /* The field stays in view while the rules scroll. */
+  .game {
+    position: sticky;
+    top: 16px;
+  }
+}
