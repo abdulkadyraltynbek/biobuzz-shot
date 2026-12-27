@@ -19,16 +19,17 @@ function line(ctx, points, close = false) {
 
 function drawBackground(ctx, camera) {
     // The neon lines and the team number lie under the canvas, in style.css.
-    ctx.clearRect(0, 0, VIEW.width, VIEW.height);
+    ctx.clearRect(-view.left, -view.top, view.width, view.height);
 
     // A honeycomb that moves slower than the field.
     const size = 34;
     const rowHeight = size * 1.5;
     const columnWidth = size * Math.sqrt(3);
     const shift = camera * 0.35;
-    const first = Math.floor(shift / rowHeight) - 1;
-    for (let row = first; row < first + VIEW.height / rowHeight + 3; row++) {
-        for (let column = -1; column < VIEW.width / columnWidth + 1; column++) {
+    const first = Math.floor((shift - view.top) / rowHeight) - 1;
+    const left = Math.floor(-view.left / columnWidth) - 1;
+    for (let row = first; row < first + view.height / rowHeight + 3; row++) {
+        for (let column = left; column < left + view.width / columnWidth + 3; column++) {
             const x = (column + (row & 1 ? 0.5 : 0)) * columnWidth;
             const y = row * rowHeight - shift;
             ctx.beginPath();
@@ -318,6 +319,6 @@ function drawGame(ctx, game, scene, alliance) {
 
     // The field walls, which the ball bounces off.
     ctx.fillStyle = "rgba(228, 132, 181, 0.55)";
-    ctx.fillRect(0, 0, 3, VIEW.height);
-    ctx.fillRect(VIEW.width - 3, 0, 3, VIEW.height);
+    ctx.fillRect(0, -view.top, 3, view.height);
+    ctx.fillRect(VIEW.width - 3, -view.top, 3, view.height);
 }

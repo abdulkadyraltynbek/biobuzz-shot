@@ -4,6 +4,10 @@
 const FULL_PULL = 150;
 const STORAGE_KEY = "biobuzz-shot";
 
+// The part of the world on the screen, in game units: the field keeps its size
+// and the screen shows more around it. `unit` is one game unit in pixels.
+const view = { left: 0, top: 0, width: VIEW.width, height: VIEW.height, unit: 1 };
+
 const byId = (id) => document.getElementById(id);
 const canvas = byId("field");
 const ctx = canvas.getContext("2d");
@@ -91,6 +95,13 @@ function render() {
   sound.setAttribute(
     "aria-label",
     text(settings.sound ? "Turn sound off" : "Turn sound on")
+  );
+
+  const full = Boolean(document.fullscreenElement);
+  byId("fullscreen").classList.toggle("active", full);
+  byId("fullscreen").setAttribute(
+    "aria-label",
+    text(full ? "Leave full screen" : "Full screen")
   );
 
   // Defined in install.js, which loads after the first render.
@@ -236,6 +247,26 @@ function handle(event) {
   if (event.type === "over") byId("again").focus({ preventScroll: true });
 }
 
+function fitView() {
+  const width = canvas.clientWidth;
+  const height = canvas.clientHeight;
+  const unit = Math.min(width / VIEW.width, height / VIEW.height);
+  const extra = height / unit - VIEW.height;
+  Object.assign(view, {
+    unit,
+    width: width / unit,
+    height: height / unit,
+    left: (width / unit - VIEW.width) / 2,
+    // On a tall screen most of the room goes above, where the ball flies.
+    top: extra - Math.min(extra * 0.3, 30),
+  });
+  // The lettering on the field follows it.
+  const style = byId("game").style;
+  style.setProperty("--unit", `${unit}px`);
+  style.setProperty("--left", `${view.left * unit}px`);
+  style.setProperty("--top", `${view.top * unit}px`);
+}
+
 let last = performance.now();
 let rest = 0;
 
@@ -271,8 +302,10 @@ function frame(now) {
   if (canvas.width !== width || canvas.height !== height) {
     canvas.width = width;
     canvas.height = height;
+    fitView();
   }
-  ctx.setTransform(width / VIEW.width, 0, 0, height / VIEW.height, 0, 0);
+  const scale = view.unit * ratio;
+  ctx.setTransform(scale, 0, 0, scale, view.left * scale, view.top * scale);
   drawGame(ctx, game, scene, settings.alliance);
 }
 
@@ -285,7 +318,7 @@ function throwBall() {
 
 function aimAt(event) {
   if (pull?.id !== event.pointerId) return;
-  const scale = VIEW.width / canvas.clientWidth;
+  const scale = 1 / view.unit;
   const dx = (pull.x - event.clientX) * scale;
   const dy = (pull.y - event.clientY) * scale;
   setAim(game, {
@@ -325,6 +358,21 @@ canvas.addEventListener("keydown", (event) => {
 });
 
 byId("sound").addEventListener("click", () => save({ sound: !settings.sound }));
+// An iPhone has no full screen for pages, and an installed game already has it.
+byId("fullscreen").hidden =
+  !document.fullscreenEnabled ||
+  matchMedia("(display-mode: fullscreen), (display-mode: standalone)").matches;
+byId("fullscreen").addEventListener("click", () => {
+  const change = document.fullscreenElement
+    ? document.exitFullscreen()
+    : document.documentElement.requestFullscreen();
+  change.catch(() => {
+    // The game goes on in the window.
+  });
+  // So that Space throws the ball again.
+  canvas.focus({ preventScroll: true });
+});
+document.addEventListener("fullscreenchange", render);
 byId("language").addEventListener("click", () => {
   const codes = Object.keys(languages);
   const next = (codes.indexOf(settings.language) + 1) % codes.length;

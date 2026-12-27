@@ -6,9 +6,9 @@
   "id": "./",
   "start_url": "./",
   "scope": "./",
-  "display": "standalone",
-  "background_color": "#151519",
-  "theme_color": "#151519",
+  "display": "fullscreen",
+  "background_color": "#060606",
+  "theme_color": "#060606",
   "categories": ["games", "education"],
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },

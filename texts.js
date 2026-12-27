@@ -2,6 +2,8 @@
 // English defaults to the source.
 const texts = {
   "Change language": ["Тілді ауыстыру", "Сменить язык"],
+  "Full screen": ["Толық экран", "На весь экран"],
+  "Leave full screen": ["Толық экраннан шығу", "Выйти из полного экрана"],
   "Best": ["Рекорд", "Рекорд"],
   "Tips": ["HIVE TIP", "HIVE TIP", "HIVE TIPs"],
   "Until HIVE TIP": ["HIVE TIP-ке дейін", "До HIVE TIP"],

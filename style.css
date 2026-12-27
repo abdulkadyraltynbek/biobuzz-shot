@@ -26,7 +26,6 @@
   --text: #ffffff;
   --muted: #cbc3cc;
   --line: rgb(228 132 181 / 0.28);
-  --edge: 16px;
 }
 
 * {
@@ -39,6 +38,8 @@
 
 body {
   margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;
   background: var(--ground);
@@ -80,31 +81,16 @@ button {
   outline-offset: 2px;
 }
 
-main {
-  display: grid;
-  /* The field stands in the middle of the screen. */
-  min-height: 100vh;
-  align-content: center;
-  /* Phones with a notch or a home bar need more room at the edges. */
-  padding: max(var(--edge), env(safe-area-inset-top))
-    max(var(--edge), env(safe-area-inset-right))
-    max(var(--edge), env(safe-area-inset-bottom))
-    max(var(--edge), env(safe-area-inset-left));
-}
-
+/* The game takes the whole screen. main.js sets --unit, --left and --top: the
+   size of a game unit and the corner of the field. */
 .game {
-  position: relative;
-  /* The whole field is always visible: 5 wide, 8 high. */
-  --free-height: calc(
-    100vh - 2 * var(--edge) - env(safe-area-inset-top) -
-      env(safe-area-inset-bottom)
-  );
-  width: min(100%, var(--free-height) * 0.625, 640px);
-  container-type: inline-size;
-  aspect-ratio: 5 / 8;
-  margin: 0 auto;
+  --unit: 1px;
+  --left: 0px;
+  --top: 0px;
+  position: fixed;
+  inset: 0;
+  container-type: size;
   overflow: hidden;
-  border-radius: 18px;
   background: var(--field);
   user-select: none;
   -webkit-user-select: none;
@@ -121,21 +107,21 @@ main {
 .lines-top {
   top: 0;
   left: 0;
-  width: 62%;
+  width: min(62%, 60vh);
 }
 
 .lines-bottom {
   right: 0;
   bottom: 0;
-  width: 80%;
+  width: min(80%, 75vh);
 }
 
 /* The team lettering, until the first throw. */
 .team-name {
   position: absolute;
-  top: 30%;
-  left: 5%;
-  width: 72%;
+  top: calc(var(--top) + 192 * var(--unit));
+  left: calc(var(--left) + 20 * var(--unit));
+  width: calc(288 * var(--unit));
   height: auto;
   pointer-events: none;
 }
@@ -151,9 +137,9 @@ main {
 /* The outlined number of the team jacket, faint enough to play over. */
 .field-number {
   position: absolute;
-  top: 40%;
-  left: 6%;
-  width: 88%;
+  top: calc(var(--top) + 256 * var(--unit));
+  left: calc(var(--left) + 24 * var(--unit));
+  width: calc(352 * var(--unit));
   height: auto;
   opacity: 0.22;
   pointer-events: none;
@@ -164,7 +150,6 @@ canvas {
   inset: 0;
   width: 100%;
   height: 100%;
-  border-radius: 18px;
   cursor: grab;
   touch-action: none;
 }
@@ -183,11 +168,15 @@ canvas:focus-visible {
 }
 
 .hud {
+  --pad: 16px;
   position: absolute;
   inset: 0 0 auto;
   display: flex;
   justify-content: space-between;
-  padding: 16px;
+  /* A notch and rounded corners need more room. */
+  padding: max(var(--pad), env(safe-area-inset-top))
+    max(var(--pad), env(safe-area-inset-right)) 0
+    max(var(--pad), env(safe-area-inset-left));
   pointer-events: none;
 }
 
@@ -256,13 +245,15 @@ dd {
 }
 
 .icon-button:not(.muted) .sound-off,
-.icon-button.muted .sound-on {
+.icon-button.muted .sound-on,
+.icon-button:not(.active) .leave,
+.icon-button.active .enter {
   display: none;
 }
 
 .clock {
   position: absolute;
-  inset: 78px 0 auto;
+  inset: calc(78px + env(safe-area-inset-top)) 0 auto;
   text-align: center;
   pointer-events: none;
 }
@@ -284,7 +275,7 @@ dd {
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  padding: 16px;
+  padding: 16px 16px max(16px, env(safe-area-inset-bottom));
   font-size: 14px;
   text-align: center;
   pointer-events: none;
@@ -324,7 +315,7 @@ dd {
 }
 
 .over-cat {
-  width: 38%;
+  width: min(38%, 160px);
   height: auto;
   margin-bottom: 12px;
 }
@@ -385,32 +376,19 @@ dd {
   color: var(--pink);
 }
 
-@supports (height: 100dvh) {
-  main {
-    min-height: 100dvh;
-  }
-
-  .game {
-    --free-height: calc(
-      100dvh - 2 * var(--edge) - env(safe-area-inset-top) -
-        env(safe-area-inset-bottom)
-    );
-  }
-}
-
 /* A phone: keep the text and the choice below the ball. */
-@container (max-width: 380px) {
+@container (max-width: 380px) or (max-height: 680px) {
   .start {
     gap: 6px;
-    padding: 8px;
+    padding: 8px 8px max(8px, env(safe-area-inset-bottom));
     font-size: 13px;
   }
 }
 
 /* A small field: a phone on its side, or a very narrow one. */
-@container (max-width: 300px) {
+@container (max-width: 300px) or (max-height: 480px) {
   .hud {
-    padding: 8px;
+    --pad: 8px;
   }
 
   .hud-right {
@@ -446,7 +424,7 @@ dd {
   }
 
   .clock {
-    inset: 52px 0 auto;
+    inset: calc(52px + env(safe-area-inset-top)) 0 auto;
   }
 
   .clock-time {
@@ -493,12 +471,5 @@ dd {
   .again {
     min-height: 40px;
     margin-top: 10px;
-  }
-}
-
-/* A phone on its side. */
-@media (orientation: landscape) and (max-height: 500px) {
-  :root {
-    --edge: 8px;
   }
 }
