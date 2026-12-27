@@ -41,6 +41,15 @@ const BURST_TIME = 0.5;
 const newScene = () => ({ popups: [], trail: [], bursts: [] });
 
 let scene = newScene();
+// One of these is shown after every game.
+const facts = [
+  "In the real BIOBUZZ, robots built by students do this.",
+  "Any student aged 12 to 18 can take part in FTC.",
+  "The team builds and programs its FTC robot itself.",
+  "Every September FTC comes out with a new game.",
+];
+
+let fact = 0;
 let started = false;
 let record = false;
 let audio = null;
@@ -117,10 +126,15 @@ function render() {
   const match = game.mode === "match";
   byId("start").hidden = started;
   byId("language").hidden = started;
+  byId("about-start").hidden = started;
+  const site = { kk: "kz", ru: "ru", en: "en" }[settings.language];
+  byId("join").href = `https://ustem.kz/${site}/competitions/first-robotics`;
+  byId("fact").textContent = text(facts[fact]);
   byId("team-name").hidden = started;
   byId("field-number").hidden = !started;
   byId("restart").hidden = !started || over;
   byId("clock").hidden = !match || over;
+  byId("clock").classList.toggle("waiting", !started);
   byId("over").hidden = !over;
   byId("over").classList.toggle("record", record);
   byId("over-title").textContent = text(
@@ -381,6 +395,7 @@ byId("language").addEventListener("click", () => {
 function restart() {
   // The red and the blue HIVE take turns, one finished game each.
   if (game.state === "over") {
+    fact = (fact + 1) % facts.length;
     save({ alliance: settings.alliance === "red" ? "blue" : "red" });
   }
   game = createGame(settings.mode);
@@ -392,6 +407,13 @@ function restart() {
 }
 
 byId("again").addEventListener("click", restart);
+for (const id of ["about-start", "about-over"]) {
+  byId(id).addEventListener("click", () => byId("about").showModal());
+}
+// A tap beside the window closes it.
+byId("about").addEventListener("click", (event) => {
+  if (event.target === byId("about")) byId("about").close();
+});
 byId("restart").addEventListener("click", restart);
 for (const button of document.querySelectorAll("[data-mode]")) {
   button.addEventListener("click", () => {
