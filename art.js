@@ -6,7 +6,7 @@ const allianceColors = {
 };
 
 // The glow of clean throws, from the first in a row to the fifth.
-const neonColors = ["#35e8ff", "#4dff9d", "#fff04a", "#ff9a3d", "#ff4fd8"];
+const neonColors = ["#f4d5e5", "#f2a9cc", "#ff85c8", "#ff5cc2", "#ff2ebd"];
 
 const pollenColors = { main: "#ffd42e", dark: "#c98f00", light: "#fff0a3" };
 
@@ -18,8 +18,8 @@ function line(ctx, points, close = false) {
 }
 
 function drawBackground(ctx, camera) {
-    ctx.fillStyle = "#101935";
-    ctx.fillRect(0, 0, VIEW.width, VIEW.height);
+    // The neon lines and the team number lie under the canvas, in style.css.
+    ctx.clearRect(0, 0, VIEW.width, VIEW.height);
 
     // A honeycomb that moves slower than the field.
     const size = 34;
@@ -38,8 +38,8 @@ function drawBackground(ctx, camera) {
             }
             ctx.closePath();
             const filled = Math.abs(row * 7 + column * 13) % 11 === 0;
-            ctx.fillStyle = "rgba(255, 201, 60, 0.07)";
-            ctx.strokeStyle = "rgba(255, 255, 255, 0.045)";
+            ctx.fillStyle = "rgba(228, 132, 181, 0.07)";
+            ctx.strokeStyle = "rgba(244, 213, 229, 0.055)";
             ctx.lineWidth = 1.5;
             if (filled)
                 ctx.fill();
@@ -62,7 +62,7 @@ function drawBall(ctx, x, y, radius, colors, spin = 0) {
 
     // The holes of the plastic ball.
     ctx.rotate(spin);
-    ctx.fillStyle = "rgba(16, 25, 53, 0.6)";
+    ctx.fillStyle = "rgba(21, 21, 25, 0.62)";
     for (let i = 0; i < 6; i++) {
         const angle = (Math.PI / 3) * i;
         ctx.beginPath();
@@ -308,8 +308,8 @@ function drawGame(ctx, game, scene, alliance) {
     ctx.textAlign = "center";
     for (const popup of scene.popups) {
         ctx.globalAlpha = Math.max(0, 1 - popup.age / 1.3);
-        ctx.font = `800 ${popup.big ? 30 : 21}px ${getComputedStyle(ctx.canvas).fontFamily}`;
-        ctx.fillStyle = popup.big ? "#ffc93c" : "#ffffff";
+        ctx.font = `italic 900 ${popup.big ? 30 : 21}px ${getComputedStyle(ctx.canvas).fontFamily}`;
+        ctx.fillStyle = popup.big ? "#ff85c8" : "#ffffff";
         const x = Math.max(90, Math.min(VIEW.width - 90, popup.x));
         ctx.fillText(popup.text, x, popup.y - 40 - popup.age * 45);
     }
@@ -317,7 +317,7 @@ function drawGame(ctx, game, scene, alliance) {
     ctx.restore();
 
     // The field walls, which the ball bounces off.
-    ctx.fillStyle = "rgba(255, 255, 255, 0.22)";
+    ctx.fillStyle = "rgba(228, 132, 181, 0.55)";
     ctx.fillRect(0, 0, 3, VIEW.height);
     ctx.fillRect(VIEW.width - 3, 0, 3, VIEW.height);
 }

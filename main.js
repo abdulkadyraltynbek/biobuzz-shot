@@ -135,6 +135,8 @@ function render() {
   byId("over-score").textContent = game.score;
   byId("tips").textContent = game.tips;
   byId("result").hidden = !match;
+  // The result of a match needs the room.
+  byId("over-cat").hidden = match;
   if (over && match) {
     fillList(byId("result"), [
       ["AUTO / TELEOP TIP", `${game.autoTips} / ${game.tips - game.autoTips}`],

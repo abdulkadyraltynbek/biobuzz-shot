@@ -1,12 +1,31 @@
+/* The colours, the lettering and the pictures are those of the BLACKPINK
+   #36434 team, from its Figma file "BP projects". */
+@font-face {
+  font-family: Montserrat;
+  src: url("fonts/montserrat-regular.woff") format("woff");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: Montserrat;
+  src: url("fonts/montserrat-black-italic.woff") format("woff");
+  font-style: italic;
+  font-weight: 900;
+  font-display: swap;
+}
+
 :root {
   color-scheme: dark;
-  --ground: #0a1024;
-  --field: #101935;
-  --honey: #ffc93c;
+  --ground: #151519;
+  --field: #060606;
+  --panel: #2b2a35;
+  --pink: #e484b5;
+  --blush: #f4d5e5;
+  --hot: #ff2ebd;
   --text: #ffffff;
-  --muted: #c3cbdd;
-  --line: rgb(255 255 255 / 0.14);
-  --panel: rgb(255 255 255 / 0.1);
+  --muted: #cbc3cc;
+  --line: rgb(228 132 181 / 0.28);
   --edge: 16px;
 }
 
@@ -24,7 +43,20 @@ body {
   -webkit-text-size-adjust: 100%;
   background: var(--ground);
   color: var(--text);
-  font: 16px/1.6 "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  font: 16px/1.6 Montserrat, "Segoe UI", system-ui, -apple-system, Roboto,
+    sans-serif;
+}
+
+h1,
+h2,
+button,
+dd,
+.score,
+.clock-time,
+.over-title,
+.over-score {
+  font-style: italic;
+  font-weight: 900;
 }
 
 p,
@@ -40,13 +72,14 @@ button {
   border-radius: 10px;
   background: none;
   color: inherit;
-  font: inherit;
-  font-weight: 600;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
   cursor: pointer;
 }
 
 :focus-visible {
-  outline: 2px solid var(--honey);
+  outline: 2px solid var(--blush);
   outline-offset: 2px;
 }
 
@@ -80,6 +113,36 @@ main {
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+}
+
+/* The neon lines in two corners, as on the team flag. */
+.lines {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+}
+
+.lines-top {
+  top: 0;
+  left: 0;
+  width: 62%;
+}
+
+.lines-bottom {
+  right: 0;
+  bottom: 0;
+  width: 80%;
+}
+
+/* The outlined number of the team jacket, faint enough to play over. */
+.field-number {
+  position: absolute;
+  top: 40%;
+  left: 6%;
+  width: 88%;
+  height: auto;
+  opacity: 0.22;
+  pointer-events: none;
 }
 
 canvas {
@@ -123,7 +186,6 @@ canvas:focus-visible {
 
 .score {
   font-size: 40px;
-  font-weight: 800;
   line-height: 1;
 }
 
@@ -143,12 +205,12 @@ dd {
 .fill span {
   width: 18px;
   height: 20px;
-  background: rgb(255 255 255 / 0.2);
+  background: rgb(244 213 229 / 0.22);
   clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
 }
 
 .fill .full {
-  background: var(--honey);
+  background: var(--pink);
 }
 
 .icon-button {
@@ -182,13 +244,12 @@ dd {
 
 .clock-time {
   font-size: 30px;
-  font-weight: 800;
   font-variant-numeric: tabular-nums;
   line-height: 1.1;
 }
 
 .clock.urgent .clock-time {
-  color: var(--honey);
+  color: var(--pink);
 }
 
 .start {
@@ -200,7 +261,6 @@ dd {
   gap: 10px;
   padding: 16px;
   font-size: 14px;
-  font-weight: 600;
   text-align: center;
   pointer-events: none;
 }
@@ -222,7 +282,7 @@ dd {
 }
 
 .switch [aria-pressed="true"] {
-  background: var(--text);
+  background: var(--pink);
   color: var(--field);
 }
 
@@ -234,19 +294,27 @@ dd {
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: rgb(16 25 53 / 0.88);
-  font-weight: 600;
+  background: rgb(6 6 6 / 0.86);
   text-align: center;
+}
+
+.over-cat {
+  width: 38%;
+  height: auto;
+  margin-bottom: 12px;
+}
+
+.over-title {
+  font-size: 20px;
 }
 
 .over-score {
   font-size: 80px;
-  font-weight: 800;
   line-height: 1.2;
 }
 
 .record .over-score {
-  color: var(--honey);
+  color: var(--pink);
 }
 
 .result {
@@ -267,9 +335,48 @@ dd {
   min-height: 48px;
   margin-top: 28px;
   padding: 0 26px;
-  background: var(--honey);
+  background: var(--pink);
   color: var(--field);
-  font-weight: 700;
+}
+
+.again:hover {
+  background: var(--blush);
+}
+
+/* The team flag: the lettering, the number under it and the cat behind. */
+.team {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 2.5;
+  border-radius: 18px;
+  background: var(--field);
+}
+
+.team .lines-top {
+  width: 29%;
+}
+
+.team .lines-bottom {
+  width: 34%;
+}
+
+.team-cat,
+.team-name {
+  position: absolute;
+  height: auto;
+}
+
+.team-cat {
+  top: 5%;
+  right: 3%;
+  width: 24%;
+  rotate: -8.7deg;
+}
+
+.team-name {
+  top: 42%;
+  left: 4%;
+  width: 92%;
 }
 
 .info > * + * {
@@ -299,8 +406,7 @@ dl div {
 
 dd {
   flex-shrink: 0;
-  color: var(--honey);
-  font-weight: 700;
+  color: var(--pink);
 }
 
 .note {
@@ -387,6 +493,14 @@ dd {
 
   .over {
     padding: 8px;
+  }
+
+  .over-cat {
+    display: none;
+  }
+
+  .over-title {
+    font-size: 15px;
   }
 
   .over-score {
