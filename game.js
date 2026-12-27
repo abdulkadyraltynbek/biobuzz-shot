@@ -30,9 +30,9 @@ function cell(x, y, angle, sway = 0) {
         x,
         y,
         angle,
-        half: 38,
-        bottom: 32,
-        depth: 46,
+        half: 44,
+        bottom: 37,
+        depth: 48,
         sway,
         phase: 0,
         baseX: x,
@@ -46,8 +46,8 @@ function flower(x, y) {
         x,
         y,
         angle: 0,
-        half: 27,
-        bottom: 27,
+        half: 30,
+        bottom: 30,
         depth: 104,
         sway: 0,
         phase: 0,
@@ -160,16 +160,16 @@ function holdBall(game) {
 function nextTarget(game, toFlower) {
     const { current, catches, random } = game;
     const toRight = current.baseX < VIEW.width / 2;
-    const level = Math.min(catches / 25, 1);
+    const level = Math.min(catches / 35, 1);
 
     // A FLOWER stands at the wall.
     if (toFlower) {
         return flower(toRight ? VIEW.width - 42 : 42, current.y - 110 - random() * 60);
     }
 
-    const inset = 65 + random() * 65;
-    const tilt = random() * (0.25 + level * 0.27);
-    const sways = catches >= 10 && random() < 0.2 + level * 0.3;
+    const inset = 78 + random() * 52;
+    const tilt = random() * (0.2 + level * 0.25);
+    const sways = catches >= 15 && random() < 0.15 + level * 0.25;
     return cell(toRight ? VIEW.width - inset : inset, current.y - 115 - random() * (55 + level * 50), toRight ? -tilt : tilt, sways ? 15 + random() * 15 : 0);
 }
 
@@ -217,7 +217,7 @@ function launch(game) {
 }
 
 // The first part of the path, for the dotted line.
-function previewPath(game, dots = 7) {
+function previewPath(game, dots = 9) {
     if (!canLaunch(game.aim))
         return [];
     const radius = ballRadius(game);

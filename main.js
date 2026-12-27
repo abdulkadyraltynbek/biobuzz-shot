@@ -51,7 +51,9 @@ function save(change) {
 }
 
 function text(source) {
-  const [kk, ru, en = source] = texts[source];
+  // A browser may pair a page with files of another version for a while, so a
+  // missing text must not stop the game.
+  const [kk = source, ru = source, en = source] = texts[source] ?? [];
   return { kk, ru, en }[settings.language];
 }
 

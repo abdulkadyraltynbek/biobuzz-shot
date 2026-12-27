@@ -1,15 +1,18 @@
 // Keeps a copy of the game so that it opens without the internet. With the
 // internet the newest files are used, so an update needs no action.
-const CACHE = "biobuzz-shot-1";
+// The version is also in the addresses in index.html: raise both with every
+// change, so that a browser never mixes old and new files.
+const VERSION = 6;
+const CACHE = `biobuzz-shot-${VERSION}`;
 const FILES = [
   "./",
   "index.html",
-  "style.css",
-  "texts.js",
-  "game.js",
-  "art.js",
-  "main.js",
-  "install.js",
+  `style.css?v=${VERSION}`,
+  `texts.js?v=${VERSION}`,
+  `game.js?v=${VERSION}`,
+  `art.js?v=${VERSION}`,
+  `main.js?v=${VERSION}`,
+  `install.js?v=${VERSION}`,
   "manifest.webmanifest",
   "icon.svg",
   "icons/icon-192.png",
@@ -20,7 +23,9 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(CACHE)
-      .then((cache) => cache.addAll(FILES))
+      .then((cache) => 
+        cache.addAll(FILES.map((file) => new Request(file, { cache: "reload" })))
+      )
       .then(() => self.skipWaiting())
   );
 });
@@ -49,7 +54,8 @@ self.addEventListener("fetch", (event) => {
     return;
   }
   event.respondWith(
-    fetch(request)
+    // Ask the server whether the browser's own copy is still current.
+    fetch(request.url, { cache: "no-cache" })
       .then((response) => {
         if (response.ok) {
           const copy = response.clone();
