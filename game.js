@@ -157,13 +157,13 @@ function holdBall(game) {
 }
 
 // Later targets are further away, tilt more, and some of them move.
-function nextTarget(game) {
+function nextTarget(game, toFlower) {
     const { current, catches, random } = game;
     const toRight = current.baseX < VIEW.width / 2;
     const level = Math.min(catches / 25, 1);
 
-    // The unlocked NECTAR goes into a FLOWER, which stands at the wall.
-    if (game.ball.nectar) {
+    // A FLOWER stands at the wall.
+    if (toFlower) {
         return flower(toRight ? VIEW.width - 42 : 42, current.y - 110 - random() * 60);
     }
 
@@ -317,13 +317,15 @@ function capture(game, target) {
         game.flowers += 1;
         game.nectar -= 1;
     }
-    // A FLOWER gives POLLEN back. NECTAR comes with a tip, and in the final
-    // minute of a match after every CELL while there is some left.
-    game.ball.nectar =
+    // A FLOWER comes after a tip, and in the final minute of a match after
+    // every CELL while there is NECTAR left for it.
+    const toFlower =
         game.mode === "match"
             ? target.kind === "cell" && isFinalMinute(game) && game.nectar > 0
             : tip;
-    game.next = nextTarget(game);
+    // Only NECTAR goes into a FLOWER. A CELL takes both, so chance decides.
+    game.ball.nectar = toFlower || game.random() < 0.5;
+    game.next = nextTarget(game, toFlower);
     settleFrom(game, x, y);
 
     return [

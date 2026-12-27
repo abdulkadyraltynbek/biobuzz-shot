@@ -1,7 +1,7 @@
 // Interface text: the English source, then [Kazakh, Russian, English].
 // English defaults to the source.
 const texts = {
-  "Throw POLLEN from CELL to CELL and tip the HIVE.": ["POLLEN добын CELL-ден CELL-ге лақтырып, HIVE-ты аудар.", "Бросайте POLLEN из CELL в CELL и опрокидывайте HIVE."],
+  "Throw POLLEN and NECTAR from CELL to CELL and tip the HIVE.": ["POLLEN мен NECTAR-ды CELL-ден CELL-ге лақтырып, HIVE-ты аудар.", "Бросайте POLLEN и NECTAR из CELL в CELL и опрокидывайте HIVE."],
   "Best": ["Рекорд", "Рекорд"],
   "Tips": ["HIVE TIP", "HIVE TIP", "HIVE TIPs"],
   "Until HIVE TIP": ["HIVE TIP-ке дейін", "До HIVE TIP"],
@@ -9,7 +9,7 @@ const texts = {
   "Red": ["Қызыл", "Красный"],
   "Blue": ["Көк", "Синий"],
   "Pull back, aim and let go": ["Артқа тарт, көздеп, жібер", "Потяните назад и отпустите"],
-  "The POLLEN fell": ["POLLEN құлап кетті", "POLLEN упал"],
+  "The ball fell": ["Доп құлап кетті", "Мяч упал"],
   "New best score!": ["Жаңа рекорд!", "Новый рекорд!"],
   "Play again": ["Қайта ойнау", "Играть снова"],
   "Turn sound off": ["Дыбысты өшіру", "Выключить звук"],
@@ -22,7 +22,7 @@ const texts = {
   "NECTAR in a FLOWER": ["NECTAR FLOWER-ге түсті", "NECTAR в FLOWER"],
   "Clean throw, more for each in a row": ["Шетіне тимеген лақтыру, қатарынан болса көбейеді", "Чистый бросок, за серию больше"],
   "Bounce off the field wall": ["Алаң қабырғасынан серпілу", "Отскок от стены поля"],
-  "In the endless mode a HIVE TIP unlocks one NECTAR. Throw it into the FLOWER at the wall.": ["Шексіз режимде HIVE TIP бір NECTAR ашады. Оны қабырғадағы FLOWER-ге лақтыр.", "В режиме «Серия» HIVE TIP открывает один NECTAR. Забросьте его в FLOWER у стены."],
+  "After every catch the ball changes at random: yellow POLLEN or NECTAR in the colour of your alliance. In the endless mode a HIVE TIP opens a FLOWER for one NECTAR.": ["Әр түскен сайын доп кездейсоқ ауысады: сары POLLEN не альянсың түсті NECTAR. Шексіз режимде HIVE TIP бір NECTAR-ға FLOWER ашады.", "После каждого попадания мяч меняется случайно: жёлтый POLLEN или NECTAR цвета вашего альянса. В режиме «Серия» HIVE TIP открывает FLOWER для одного NECTAR."],
   "Keyboard: arrows to aim, Space to throw.": ["Пернетақта: көздеу үшін бағыттауыштар, лақтыру үшін бос орын пернесі.", "Клавиатура: стрелки для прицела, пробел для броска."],
   "Points for a CELL, a TIP and a FLOWER follow the season manual. Clean throws, bounces and 4 balls per TIP are rules of this game only.": ["CELL, TIP және FLOWER ұпайлары маусым ережесінен алынған. Таза лақтыру, серпілу және TIP-ке 4 доп керек болуы тек осы ойынның ережесі.", "Очки за CELL, TIP и FLOWER взяты из правил сезона. Чистые броски, отскоки и 4 мяча на TIP придуманы только для этой игры."],
 

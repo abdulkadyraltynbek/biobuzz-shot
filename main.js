@@ -131,7 +131,7 @@ function render() {
       ? "New best score!"
       : match
         ? "The match is over"
-        : "The POLLEN fell"
+        : "The ball fell"
   );
   byId("over-score").textContent = game.score;
   byId("tips").textContent = game.tips;
@@ -178,7 +178,7 @@ function renderClock() {
       : name === "pause"
         ? `TELEOP: ${text("Get ready")}`
         : final
-          ? `TELEOP · NECTAR: ${game.nectar}`
+          ? `TELEOP · FLOWER: ${game.flowers} / ${MATCH_NECTAR}`
           : "TELEOP";
   if (byId("clock-time").textContent !== time) byId("clock-time").textContent = time;
   if (byId("clock-label").textContent !== label) byId("clock-label").textContent = label;
