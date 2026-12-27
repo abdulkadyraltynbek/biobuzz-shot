@@ -29,7 +29,12 @@ try {
 }
 
 let game = createGame(settings.mode);
-let scene = { popups: [], trail: [] };
+// How many frames the trail of the ball lasts, and a burst in seconds.
+const TRAIL_LENGTH = 22;
+const BURST_TIME = 0.5;
+const newScene = () => ({ popups: [], trail: [], bursts: [] });
+
+let scene = newScene();
 let started = false;
 let record = false;
 let audio = null;
@@ -223,6 +228,7 @@ function handle(event) {
     playTones([260], 0.1);
   } else if (event.type === "score") {
     const { x, y, points, combo, tip } = event;
+    if (combo > 0) scene.bursts.push({ x, y, combo, age: 0 });
     if (tip) {
       addPopup(x, y - 34, "HIVE TIP!", true);
       playTones([523, 659, 784, 1047], 0.22);
@@ -260,12 +266,15 @@ function frame(now) {
 
   if (game.state === "flying") {
     scene.trail.push({ x: game.ball.x, y: game.ball.y });
-    if (scene.trail.length > 14) scene.trail.shift();
+    if (scene.trail.length > TRAIL_LENGTH) scene.trail.shift();
   } else {
     scene.trail.shift();
   }
   for (const popup of scene.popups) popup.age += elapsed;
   scene.popups = scene.popups.filter((popup) => popup.age < 1.3);
+
+  for (const burst of scene.bursts) burst.age += elapsed;
+  scene.bursts = scene.bursts.filter((burst) => burst.age < BURST_TIME);
 
   const ratio = window.devicePixelRatio || 1;
   const width = Math.round(canvas.clientWidth * ratio);
@@ -336,7 +345,7 @@ for (const button of document.querySelectorAll("[data-language]")) {
 }
 function restart() {
   game = createGame(settings.mode);
-  scene = { popups: [], trail: [] };
+  scene = newScene();
   started = false;
   record = false;
   render();

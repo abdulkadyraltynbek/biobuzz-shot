@@ -5,6 +5,9 @@ const allianceColors = {
     blue: { main: "#2f6bff", dark: "#173fae", light: "#93b4ff" },
 };
 
+// The glow of clean throws, from the first in a row to the fifth.
+const neonColors = ["#35e8ff", "#4dff9d", "#fff04a", "#ff9a3d", "#ff4fd8"];
+
 const pollenColors = { main: "#ffd42e", dark: "#c98f00", light: "#fff0a3" };
 
 function line(ctx, points, close = false) {
@@ -123,22 +126,11 @@ function drawCellFront(ctx, target, alliance) {
     }
 }
 
-const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-
-// How far a floating CELL is from its place now. Only the drawing moves, by a
-// few units, so the throw is not affected.
-function floatOffset(target) {
-    if (target.kind !== "cell" || reducedMotion.matches)
-        return 0;
-    return Math.sin(performance.now() / 650 + target.baseX) * 3.5;
-}
-
-// The soft shadow in the air under a CELL; it shrinks as the CELL rises.
+// The soft shadow in the air under a CELL.
 function drawFloatShadow(ctx, target) {
-    const offset = floatOffset(target);
     ctx.save();
     ctx.translate(target.x - Math.sin(target.angle) * target.depth, target.y + target.depth + 36);
-    ctx.scale(1 + offset * 0.03, 0.2);
+    ctx.scale(1, 0.2);
     const shade = ctx.createRadialGradient(0, 0, 0, 0, 0, 36);
     shade.addColorStop(0, "rgba(0, 0, 0, 0.5)");
     shade.addColorStop(1, "rgba(0, 0, 0, 0)");
@@ -186,7 +178,7 @@ function drawFlowerFront(ctx, target) {
 
 function inTarget(ctx, target, draw) {
     ctx.save();
-    ctx.translate(target.x, target.y + floatOffset(target));
+    ctx.translate(target.x, target.y);
     ctx.rotate(target.angle);
     // A tipping HIVE swings over and comes back.
     if (target.tipping > 0) {
@@ -196,6 +188,59 @@ function inTarget(ctx, target, draw) {
         ctx.translate(0, -target.depth);
     }
     draw();
+    ctx.restore();
+}
+
+function drawTrail(ctx, trail, radius, color) {
+    ctx.fillStyle = color;
+    trail.forEach((point, i) => {
+        const part = (i + 1) / trail.length;
+        ctx.globalAlpha = part * 0.35;
+        ctx.beginPath();
+        ctx.arc(point.x, point.y, radius * part * 0.9, 0, Math.PI * 2);
+        ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+}
+
+// Wide faint strokes under a thin bright one look like a neon tube. Canvas
+// shadows would too, but they are slow on phones.
+function drawNeonTrail(ctx, trail, radius, color) {
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    for (const [width, alpha, stroke] of [
+        [2.2, 0.1, color],
+        [1.3, 0.25, color],
+        [0.7, 0.6, color],
+        [0.25, 0.9, "#ffffff"],
+    ]) {
+        ctx.strokeStyle = stroke;
+        for (let i = 1; i < trail.length; i++) {
+            const part = i / trail.length;
+            ctx.globalAlpha = alpha * part;
+            ctx.lineWidth = radius * width * part;
+            line(ctx, [
+                [trail[i - 1].x, trail[i - 1].y],
+                [trail[i].x, trail[i].y],
+            ]);
+            ctx.stroke();
+        }
+    }
+    ctx.restore();
+}
+
+function drawGlow(ctx, x, y, size, color) {
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    ctx.globalAlpha = 0.55;
+    const glow = ctx.createRadialGradient(x, y, 0, x, y, size);
+    glow.addColorStop(0, color);
+    // The same colour without opacity.
+    glow.addColorStop(1, color + "00");
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(x, y, size, 0, Math.PI * 2);
+    ctx.fill();
     ctx.restore();
 }
 
@@ -219,15 +264,15 @@ function drawGame(ctx, game, scene, alliance) {
             : drawFlowerBack(ctx, target));
     }
 
-    scene.trail.forEach((point, i) => {
-        const part = (i + 1) / scene.trail.length;
-        ctx.globalAlpha = part * 0.35;
-        ctx.fillStyle = game.combo >= 3 ? "#ff8a1f" : colors.main;
-        ctx.beginPath();
-        ctx.arc(point.x, point.y, radius * part * 0.9, 0, Math.PI * 2);
-        ctx.fill();
-    });
-    ctx.globalAlpha = 1;
+    // The glow lasts until a throw touches an edge.
+    const neon = game.combo > 0 && !game.touched ? neonColors[game.combo - 1] : null;
+    if (neon) {
+        drawNeonTrail(ctx, scene.trail, radius, neon);
+        drawGlow(ctx, ball.x, ball.y, radius * 2.1, neon);
+    }
+    else {
+        drawTrail(ctx, scene.trail, radius, colors.main);
+    }
 
     previewPath(game).forEach((point, i, path) => {
         ctx.globalAlpha = 0.9 * (1 - i / path.length);
@@ -241,13 +286,24 @@ function drawGame(ctx, game, scene, alliance) {
     // The pulled ball moves back a little, away from the throw.
     const pull = game.aim ? game.aim.power * 7 : 0;
     const angle = game.aim?.angle ?? 0;
-    drawBall(ctx, ball.x - Math.sin(angle) * pull, ball.y + Math.cos(angle) * pull + (game.state === "held" ? floatOffset(current) : 0), radius, colors, game.state === "held" ? current.angle : game.flight * 6);
+    drawBall(ctx, ball.x - Math.sin(angle) * pull, ball.y + Math.cos(angle) * pull, radius, colors, game.state === "held" ? current.angle : game.flight * 6);
 
     for (const target of targets) {
         inTarget(ctx, target, () => target.kind === "cell"
             ? drawCellFront(ctx, target, alliance)
             : drawFlowerFront(ctx, target));
     }
+
+    for (const { x, y, age, combo } of scene.bursts) {
+        const part = age / BURST_TIME;
+        ctx.globalAlpha = 1 - part;
+        ctx.strokeStyle = neonColors[combo - 1];
+        ctx.lineWidth = 5 * (1 - part) + 1;
+        ctx.beginPath();
+        ctx.arc(x, y, 18 + part * 48, 0, Math.PI * 2);
+        ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
 
     ctx.textAlign = "center";
     for (const popup of scene.popups) {

@@ -64,6 +64,8 @@ function createGame(mode = "endless", random = Math.random) {
         mode,
         ball: { x: 0, y: 0, vx: 0, vy: 0, nectar: false },
         state: "held",
+        // The ball rolls down to its place instead of jumping there.
+        settle: { x: 0, y: 0 },
         current,
         next: cell(285, -130, -0.35),
         aim: null,
@@ -136,10 +138,22 @@ function toWorld(target, x, y) {
     };
 }
 
+// Where the held ball is, seen from its place at the bottom of the target.
+function settleFrom(game, x, y) {
+    const { current } = game;
+    const local = toLocal(current, x, y);
+    game.settle = { x: local.x, y: local.y - restDepth(game) };
+}
+
+function restDepth(game) {
+    const { current } = game;
+    return current.kind === "cell" ? current.depth - ballRadius(game) - 3 : 8;
+}
+
 function holdBall(game) {
-    const { current, ball } = game;
-    const rest = current.kind === "cell" ? current.depth - ballRadius(game) - 3 : 8;
-    Object.assign(ball, toWorld(current, 0, rest), { vx: 0, vy: 0 });
+    const { current, ball, settle } = game;
+    const place = toWorld(current, settle.x, restDepth(game) + settle.y);
+    Object.assign(ball, place, { vx: 0, vy: 0 });
 }
 
 // Later targets are further away, tilt more, and some of them move.
@@ -190,6 +204,7 @@ function launch(game) {
     // The CELL turns towards the throw gradually; finish the turn first.
     if (game.current.kind === "cell")
         game.current.angle = aim.angle;
+    game.settle = { x: 0, y: 0 };
     holdBall(game);
     Object.assign(game.ball, launchVelocity(aim));
     game.running = true;
@@ -202,7 +217,7 @@ function launch(game) {
 }
 
 // The first part of the path, for the dotted line.
-function previewPath(game, dots = 13) {
+function previewPath(game, dots = 7) {
     if (!canLaunch(game.aim))
         return [];
     const radius = ballRadius(game);
@@ -269,6 +284,7 @@ function capture(game, target) {
 
     // Falling back into the same target is safe but earns nothing.
     if (target === game.current) {
+        settleFrom(game, game.ball.x, game.ball.y);
         game.combo = 0;
         return [];
     }
@@ -308,6 +324,7 @@ function capture(game, target) {
             ? target.kind === "cell" && isFinalMinute(game) && game.nectar > 0
             : tip;
     game.next = nextTarget(game);
+    settleFrom(game, x, y);
 
     return [
         {
@@ -371,6 +388,8 @@ function stepBall(game) {
             const angle = game.aim?.angle ?? 0;
             current.angle += (angle - current.angle) * 14 * STEP;
         }
+        game.settle.x -= game.settle.x * 9 * STEP;
+        game.settle.y -= game.settle.y * 9 * STEP;
         holdBall(game);
         return [];
     }
